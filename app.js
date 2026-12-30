@@ -40,25 +40,26 @@ const LATERAL_G_TARGETS = {
   R:  { low: [1.87, 1.90], high: [2.55, 2.70] },
 };
 
-function calcularAero(peso, preset, potencia, tracao, modalidade) {
+function calcularAero(peso, preset, potencia, tracao, modalidade, distDiant) {
+  const maxBarra = Math.max(1.0, peso * 0.07);
+  const kgD = Math.floor(maxBarra + 0.5);
+
   if (modalidade === "rali" || modalidade === "offroad") {
-    return { d: Math.floor(peso * 0.07 + 0.5), t: 0, mode: "rally" };
+    return { d: kgD, t: 0, pctD: 100, pctT: 0, mode: "rally" };
   }
-  if (preset === "velocidade") {
-    return {
-      d: Math.floor(peso * 0.07 + 0.5),
-      t: Math.floor(peso * 0.07 * 0.25 + 0.5),
-      mode: "velocidade",
-    };
-  }
-  const p = PRESETS_AERO[preset] || PRESETS_AERO.equilibrado;
-  const total = peso * p.ratio;
-  const fatorPotencia = Math.min(Math.max(potencia / 800.0, 0.4), 1.0);
-  let distT = p.dist_t + (CORRECAO_TRACAO[tracao] || 0) * fatorPotencia;
-  distT = Math.max(0.30, Math.min(0.70, distT));
-  const kgT = Math.floor(total * distT + 0.5);
-  const kgD = Math.floor(total - kgT);
-  return { d: kgD, t: kgT, mode: preset };
+
+  const baseTracao = { FWD: 0.0, AWD: 0.25, RWD: 0.60 }[tracao] ?? 0.45;
+  const cvTon = (Math.max(potencia, 0) / Math.max(peso, 400)) * 1000.0;
+  const bonusPot = Math.max(0, Math.min(0.25, ((cvTon - 200) / 500) * 0.25));
+  const bonusDist = Math.max(0, Math.min(0.15, ((48 - distDiant) / 10) * 0.15));
+  const risco = Math.max(0, Math.min(1.0, baseTracao + bonusPot + bonusDist));
+
+  let pctT = 0.10 + risco * 0.15;
+  if (preset === "velocidade") pctT = risco * 0.15;
+  else if (preset === "curva") pctT = 0.30 + risco * 0.25;
+
+  const kgT = Math.floor(maxBarra * pctT + 0.5);
+  return { d: kgD, t: kgT, pctD: 100, pctT: Math.round(pctT * 100), mode: preset };
 }
 
 function calcularSetupDemo(input) {
@@ -82,8 +83,8 @@ function calcularSetupDemo(input) {
   const arbD = (1.0 + (distDiant / 100.0) * 64.0).toFixed(1);
   const arbT = (1.0 + (distTraseira / 100.0) * 64.0).toFixed(1);
 
-  // 4. Aerodinâmica
-  const aero = calcularAero(peso, preset, potencia, tracao, modalidade);
+  // 4. Aerodinâmica (v1.3: Dianteira 100% + Traseira inteligente)
+  const aero = calcularAero(peso, preset, potencia, tracao, modalidade, distDiant);
 
   return {
     pneuD: pneuD.toFixed(2),
@@ -133,6 +134,7 @@ const I18N = {
     preset_vel: "Velocidade",
     preset_eq: "Equilibrado",
     preset_cur: "Curva",
+    btn_calc_demo: "⚡ Calcular Tunagem",
     demo_notice: "⚠️ Estes são valores de fábrica. No app e na demo você pode editar peso e potência conforme as peças equipadas no jogo!",
     badge_free: "Liberado na Demo",
     badge_pro: "App Completo",
@@ -192,6 +194,7 @@ const I18N = {
     preset_vel: "Speed",
     preset_eq: "Balanced",
     preset_cur: "Cornering",
+    btn_calc_demo: "⚡ Calculate Tune",
     demo_notice: "⚠️ Stock factory specs shown. Edit weight and horsepower to match your equipped upgrades in-game!",
     badge_free: "Unlocked in Demo",
     badge_pro: "Full App",
@@ -251,6 +254,7 @@ const I18N = {
     preset_vel: "Velocidad",
     preset_eq: "Equilibrado",
     preset_cur: "Curva",
+    btn_calc_demo: "⚡ Calcular Tunaje",
     demo_notice: "⚠️ Valores de fábrica. ¡Edita el peso y la potencia según las piezas equipadas en tu auto!",
     badge_free: "Libre en Demo",
     badge_pro: "App Completa",
@@ -310,6 +314,7 @@ const I18N = {
     preset_vel: "Vitesse",
     preset_eq: "Équilibré",
     preset_cur: "Virage",
+    btn_calc_demo: "⚡ Calculer le Réglage",
     demo_notice: "⚠️ Valeurs d'origine. Modifiez le poids et la puissance selon les pièces équipées dans le jeu !",
     badge_free: "Inclus dans la Démo",
     badge_pro: "App Complète",
@@ -369,6 +374,7 @@ const I18N = {
     preset_vel: "Velocità",
     preset_eq: "Equilibrato",
     preset_cur: "Curva",
+    btn_calc_demo: "⚡ Calcola Assetto",
     demo_notice: "⚠️ Valori di fabbrica. Modifica peso e potenza in base ai componenti montati in gioco!",
     badge_free: "Incluso nella Demo",
     badge_pro: "App Completa",
@@ -428,6 +434,7 @@ const I18N = {
     preset_vel: "最高速",
     preset_eq: "バランス",
     preset_cur: "コーナー",
+    btn_calc_demo: "⚡ セッティングを計算",
     demo_notice: "⚠️ 工場出荷時の数値です。ゲーム内で装着したパーツに合わせて車重・馬力を編集できます！",
     badge_free: "デモで公開中",
     badge_pro: "完全版アプリ",
@@ -536,24 +543,21 @@ function runDemoCalculation() {
     arbTip.textContent = "💡 No app completo: inclui também a sugestão Pro Players (1 / 65).";
   }
 
-  // 4. Aerodinâmica
-  const maxBar = Math.max(res.aero.d, res.aero.t, 180);
-  const pctD = Math.min(100, Math.round((res.aero.d / maxBar) * 100));
-  const pctT = Math.min(100, Math.round((res.aero.t / maxBar) * 100));
-  document.getElementById("out-aero-f").textContent = `${res.aero.d} kgf`;
-  document.getElementById("out-aero-r").textContent = `${res.aero.t} kgf`;
-  document.getElementById("bar-aero-f").style.width = `${pctD}%`;
-  document.getElementById("bar-aero-r").style.width = `${pctT}%`;
+  // 4. Aerodinâmica (Dianteira 100% + Traseira % da barra)
+  document.getElementById("out-aero-f").textContent = `${res.aero.d} kgf (100%)`;
+  document.getElementById("out-aero-r").textContent = `${res.aero.t} kgf (${res.aero.pctT}%)`;
+  document.getElementById("bar-aero-f").style.width = `${res.aero.pctD}%`;
+  document.getElementById("bar-aero-r").style.width = `${Math.max(4, res.aero.pctT)}%`;
 
   const aeroTip = document.getElementById("out-aero-tip");
   if (res.ehRally) {
-    aeroTip.textContent = "💡 Regra Rally/Off-road: frente no máximo para cravar a entrada e traseira livre (0 kgf).";
+    aeroTip.textContent = "💡 Regra Rally/Off-road: frente 100% para cravar a entrada e traseira 0% (sem asa).";
   } else if (currentPreset === "velocidade") {
-    aeroTip.textContent = "💡 Preset Velocidade: entrada afiada na dianteira + traseira leve (25%) para reta final.";
+    aeroTip.textContent = `💡 Velocidade: frente 100% + traseira ${res.aero.pctT}% (se já bateu a G Lateral e está firme, pode zerar atrás).`;
   } else if (currentPreset === "curva") {
-    aeroTip.textContent = "💡 Preset Curva: downforce máximo (14% do peso) balanceado por tração e potência.";
+    aeroTip.textContent = `💡 Curva: frente 100% + traseira ${res.aero.pctT}% para segurar a traseira firme em curvas rápidas (${tracao}).`;
   } else {
-    aeroTip.textContent = "💡 Preset Equilibrado: downforce proporcional ao peso (10%) com correção para " + tracao + ".";
+    aeroTip.textContent = `💡 Equilibrado: frente 100% + traseira ${res.aero.pctT}% — janela meta 10–25% ajustada para ${tracao}.`;
   }
 }
 
@@ -606,6 +610,23 @@ document.addEventListener("DOMContentLoaded", () => {
       runDemoCalculation();
     });
   });
+
+  // Explicit Calculate button with tactile flash feedback
+  const btnCalc = document.getElementById("btn-calc-demo");
+  if (btnCalc) {
+    btnCalc.addEventListener("click", () => {
+      runDemoCalculation();
+      const summary = document.querySelector(".result-summary");
+      if (summary) {
+        summary.classList.remove("calc-flash");
+        void summary.offsetWidth;
+        summary.classList.add("calc-flash");
+        if (window.innerWidth <= 980) {
+          summary.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+    });
+  }
 
   // Lateral G diagnostic listeners
   document.getElementById("diag-class").addEventListener("change", updateLateralGDiag);
