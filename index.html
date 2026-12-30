@@ -182,7 +182,74 @@
             </div>
           </div>
 
-          <div class="form-group">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="inp-tires" data-i18n="lbl_tires">Pneus</label>
+              <select id="inp-tires" class="form-control">
+                <option value="original">Original</option>
+                <option value="rua">Pneu de Rua</option>
+                <option value="esportivo">Pneu Esportivo</option>
+                <option value="semislick" selected>Semi-Slick</option>
+                <option value="slick">Pneu Slick (Corrida)</option>
+                <option value="rally">Pneu de Rally</option>
+                <option value="offroad">Off-road</option>
+                <option value="drift">Drift</option>
+                <option value="drag">Arrancada (Drag)</option>
+                <option value="neve">Pneu de Neve</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="inp-susp" data-i18n="lbl_susp">Suspensão</label>
+              <select id="inp-susp" class="form-control">
+                <option value="corrida" selected>Corrida / Pista</option>
+                <option value="rali">Rali</option>
+                <option value="drift">Drift</option>
+                <option value="offroad">Off-road</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="inp-brakes" data-i18n="lbl_brakes">Freios</label>
+              <select id="inp-brakes" class="form-control">
+                <option value="corrida" selected>Freios de Corrida</option>
+                <option value="originais">Originais</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="inp-aero-kit" data-i18n="lbl_aero_kit">Kit Aerodinâmico</label>
+              <select id="inp-aero-kit" class="form-control">
+                <option value="ajustavel" selected>Ajustável</option>
+                <option value="original">Original (Fixo)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="inp-gearbox" data-i18n="lbl_gearbox">Tipo de Câmbio</label>
+              <select id="inp-gearbox" class="form-control">
+                <option value="original">Original</option>
+                <option value="rua">Transmissão de Rua</option>
+                <option value="esportiva">Transmissão Esportiva</option>
+                <option value="6">Corrida - 6 Marchas</option>
+                <option value="7" selected>Corrida - 7 Marchas</option>
+                <option value="8">Corrida - 8 Marchas</option>
+                <option value="9">Corrida - 9 Marchas</option>
+                <option value="10">Corrida - 10 Marchas</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="inp-gear-mode" data-i18n="lbl_gear_mode">Perfil Câmbio</label>
+              <select id="inp-gear-mode" class="form-control">
+                <option value="safe" selected>Safe (Corrida)</option>
+                <option value="agressivo">Agressivo (Close-Ratio)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" id="aero-preset-group">
             <label data-i18n="lbl_preset">Preset de Aerodinâmica</label>
             <div class="preset-group">
               <button type="button" class="preset-btn" data-preset="velocidade" data-i18n="preset_vel">Velocidade</button>
