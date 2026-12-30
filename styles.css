@@ -496,6 +496,23 @@ section {
   border-color: var(--gold);
 }
 
+.btn-calc-full {
+  width: 100%;
+  margin-top: 6px;
+  padding: 14px 20px;
+  font-size: 1rem;
+  letter-spacing: 0.03em;
+}
+
+@keyframes calcPulse {
+  0% { box-shadow: 0 0 0 0 rgba(238, 100, 37, 0.55); border-color: var(--orange); }
+  100% { box-shadow: 0 0 0 14px rgba(238, 100, 37, 0); border-color: var(--card-border); }
+}
+
+.result-summary.calc-flash {
+  animation: calcPulse 0.65s ease-out;
+}
+
 .demo-notice {
   margin-top: 14px;
   padding: 11px 13px;
