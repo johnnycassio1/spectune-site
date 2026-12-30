@@ -1,0 +1,447 @@
+// =====================================================================
+// SpecTune — Motor de Cálculo Oficial (Fiel ao app main.py)
+// =====================================================================
+
+const DEMO_VEHICLES = [
+  { name: "Ford GT 2017", cls: "S1 898", weight: 1385, power: 656, dist: 43, drive: "RWD" },
+  { name: "Acura NSX Tipo S 2022", cls: "S1 734", weight: 1754, power: 600, dist: 42, drive: "AWD" },
+  { name: "Alfa Romeo Giulia GTAm 2021", cls: "S1 711", weight: 1520, power: 532, dist: 50, drive: "RWD" },
+  { name: "2023 Chevrolet Corvette Z06", cls: "S1 763", weight: 1561, power: 670, dist: 40, drive: "RWD" },
+  { name: "2014 Lamborghini Huracán LP 610-4", cls: "S1 738", weight: 1422, power: 602, dist: 43, drive: "AWD" },
+  { name: "Porsche 911 GT3 2004", cls: "A 674", weight: 1380, power: 493, dist: 50, drive: "RWD" },
+  { name: "BMW M3 GTS 2010", cls: "A 678", weight: 1530, power: 444, dist: 52, drive: "RWD" },
+  { name: "Nissan Skyline GT-R 1998", cls: "B 547", weight: 1560, power: 280, dist: 55, drive: "AWD" },
+  { name: "2004 Subaru IMPREZA WRX STI", cls: "B 552", weight: 1470, power: 280, dist: 56, drive: "AWD" },
+  { name: "1995 Formula Drift #34 Toyota Supra MkIV", cls: "S1 759", weight: 1361, power: 1000, dist: 53, drive: "RWD" },
+];
+
+const PRESETS_AERO = {
+  velocidade: { ratio: 0.06, dist_t: 0.60 },
+  equilibrado: { ratio: 0.10, dist_t: 0.55 },
+  curva: { ratio: 0.14, dist_t: 0.50 },
+};
+
+const CORRECAO_TRACAO = { RWD: 0.06, AWD: 0.03, FWD: -0.04 };
+
+const ALINHAMENTOS = {
+  estrada: { camb_d: "-1.8°", camb_t: "-1.0°", toe_d: "0.0°", toe_t: "0.0°", caster: "5.8°" },
+  touge:   { camb_d: "-1.8°", camb_t: "-1.0°", toe_d: "0.0°", toe_t: "0.0°", caster: "5.8°" },
+  rali:    { camb_d: "-1.0°", camb_t: "-0.7°", toe_d: "0.0°", toe_t: "0.0°", caster: "6.3°" },
+  offroad: { camb_d: "-1.0°", camb_t: "-0.7°", toe_d: "0.0°", toe_t: "0.0°", caster: "6.3°" },
+  drift:   { camb_d: "-4.3°", camb_t: "-0.4°", toe_d: "+0.3°", toe_t: "0.0°", caster: "7.0°" },
+  drag:    { camb_d: "0.0°",  camb_t: "0.0°",  toe_d: "0.0°",  toe_t: "0.0°", caster: "7.0°" },
+};
+
+const LATERAL_G_TARGETS = {
+  B:  { low: [0.93, 0.97], high: [0.97, 1.00] },
+  A:  { low: [1.15, 1.15], high: [1.25, 1.25] },
+  S1: { low: [1.28, 1.30], high: [1.50, 1.50] },
+  S2: { low: [1.76, 1.80], high: [2.24, 2.50] },
+  R:  { low: [1.87, 1.90], high: [2.55, 2.70] },
+};
+
+function calcularAero(peso, preset, potencia, tracao, modalidade) {
+  if (modalidade === "rali" || modalidade === "offroad") {
+    return { d: Math.floor(peso * 0.07 + 0.5), t: 0, mode: "rally" };
+  }
+  if (preset === "velocidade") {
+    return {
+      d: Math.floor(peso * 0.07 + 0.5),
+      t: Math.floor(peso * 0.07 * 0.25 + 0.5),
+      mode: "velocidade",
+    };
+  }
+  const p = PRESETS_AERO[preset] || PRESETS_AERO.equilibrado;
+  const total = peso * p.ratio;
+  const fatorPotencia = Math.min(Math.max(potencia / 800.0, 0.4), 1.0);
+  let distT = p.dist_t + (CORRECAO_TRACAO[tracao] || 0) * fatorPotencia;
+  distT = Math.max(0.30, Math.min(0.70, distT));
+  const kgT = Math.floor(total * distT + 0.5);
+  const kgD = Math.floor(total - kgT);
+  return { d: kgD, t: kgT, mode: preset };
+}
+
+function calcularSetupDemo(input) {
+  const { peso, potencia, distDiant, tracao, modalidade, preset } = input;
+  const distTraseira = 100 - distDiant;
+  const ehRally = modalidade === "rali" || modalidade === "offroad";
+
+  // 1. Pneus (bar & PSI)
+  let pneuD = 1.9, pneuT = 1.9;
+  if (ehRally) { pneuD = 1.6; pneuT = 1.6; }
+  else if (modalidade === "drag") { pneuD = 2.3; pneuT = 1.1; }
+  else if (modalidade === "drift") { pneuD = 1.9; pneuT = 2.35; }
+
+  const psiD = (pneuD * 14.5038).toFixed(1);
+  const psiT = (pneuT * 14.5038).toFixed(1);
+
+  // 2. Alinhamento
+  const alin = ALINHAMENTOS[modalidade] || ALINHAMENTOS.estrada;
+
+  // 3. Barras Estabilizadoras (ARB)
+  const arbD = (1.0 + (distDiant / 100.0) * 64.0).toFixed(1);
+  const arbT = (1.0 + (distTraseira / 100.0) * 64.0).toFixed(1);
+
+  // 4. Aerodinâmica
+  const aero = calcularAero(peso, preset, potencia, tracao, modalidade);
+
+  return {
+    pneuD: pneuD.toFixed(2),
+    pneuT: pneuT.toFixed(2),
+    psiD,
+    psiT,
+    alin,
+    arbD,
+    arbT,
+    aero,
+    ehRally,
+  };
+}
+
+// =====================================================================
+// Traduções PT / EN / ES
+// =====================================================================
+const I18N = {
+  pt: {
+    nav_demo: "Demo Interativa",
+    nav_features: "Recursos",
+    nav_guide: "Guia G Lateral",
+    nav_download: "Download",
+    nav_terms: "Termos",
+    nav_cta: "Google Play",
+    hero_badge: "Forza Horizon 6 • Compra Única na Google Play",
+    hero_title_1: "Ajuste fino de corrida,",
+    hero_title_2: "calculado em segundos.",
+    hero_sub: "O SpecTune transforma peso, potência, distribuição e modalidade em setups completos para o Forza Horizon — com base de 702+ veículos, aerodinâmica por preset e garagem offline.",
+    hero_cta_demo: "Testar Demo Interativa",
+    hero_cta_play: "Baixar na Google Play",
+    stat_cars: "Veículos na base",
+    stat_modes: "Modalidades",
+    stat_langs: "Idiomas no app",
+    stat_sub: "Sem mensalidade",
+    demo_tag: "Prévia ao vivo do motor SpecTune",
+    demo_title: "Teste a Calculadora Interativa",
+    demo_sub: "Escolha um dos 10 carros da demonstração (ou ajuste peso e potência) e veja o cálculo real de Pneus, Alinhamento, Barras e Aerodinâmica.",
+    demo_step1: "Dados do Veículo (Demo: 10 de 702+ carros)",
+    lbl_car: "Selecionar Veículo de Demonstração",
+    lbl_weight: "Peso (kg)",
+    lbl_power: "Potência (CV)",
+    lbl_dist: "Dist. Diant. (%)",
+    lbl_mode: "Modalidade",
+    lbl_drive: "Tração",
+    lbl_preset: "Preset de Aerodinâmica",
+    preset_vel: "Velocidade",
+    preset_eq: "Equilibrado",
+    preset_cur: "Curva",
+    demo_notice: "⚠️ Estes são valores de fábrica. No app e na demo você pode editar peso e potência conforme as peças equipadas no jogo!",
+    badge_free: "Liberado na Demo",
+    badge_pro: "App Completo",
+    mod_tires: "1. 🛞 Pneus",
+    mod_align: "2. 📐 Alinhamento",
+    mod_arb: "3. ⚖️ Barras Estabilizadoras",
+    mod_aero: "4. ✈️ Aerodinâmica (Downforce)",
+    mod_springs: "5. ⚙️ Molas & Altura",
+    mod_damping: "6. 📉 Amortecimento (Retorno/Comp.)",
+    mod_gears: "7. 🚦 Câmbio (6 a 10 Marchas)",
+    mod_diff: "8. 🎯 Diferencial & Freios",
+    lock_msg: "Desbloqueie no app SpecTune na Google Play",
+    demo_cta_text: "Curtiu a precisão? Na versão completa do SpecTune você libera todos os 702+ carros, os 10 módulos de tunagem, dicas do dev (Pro Players & Rally) e Garagem ilimitada.",
+    feat_tag: "Por que escolher o SpecTune",
+    feat_title: "Tudo o que você precisa para dominar a pista",
+    feat_sub: "Desenvolvido com base em experiência real de pista no Forza Horizon, com interface Cyberpunk Racing de alto contraste.",
+    guide_tag: "Amostra da aba Ajuda do App",
+    guide_title: "Diagnóstico de Aceleração G Lateral & Engine Swaps",
+    guide_sub: "Teste a referência de curva do seu carro por Classe e confira alguns dos combos de motor presentes no guia oficial do SpecTune.",
+    diag_title: "📊 Verificador Rápido de G Lateral",
+    diag_class: "Classe do carro",
+    diag_g: "Seu G Lateral atual (curva rápida)",
+    diag_ok: "✅ Dentro da faixa ideal para a Classe {c}! O equilíbrio aerodinâmico e de pneus está pronto para pista.",
+    diag_low: "⚠️ Abaixo da referência da Classe {c} ({min}G – {max}G). Priorize compostos de pneu mais aderentes, alívio de peso ou aumente o downforce no preset Curva.",
+    diag_high: "🔥 Acima da média da Classe {c}! Excelente grip em curva — se faltar velocidade final nas retas, você pode reduzir um pouco a asa traseira.",
+    dl_title: "Leve o SpecTune completo para sua garagem.",
+    dl_sub: "Pagamento único na Google Play Store. Sem assinaturas, sem anúncios, 100% offline e zero coleta de dados pessoais.",
+  },
+  en: {
+    nav_demo: "Interactive Demo",
+    nav_features: "Features",
+    nav_guide: "Lateral G Guide",
+    nav_download: "Download",
+    nav_terms: "Terms",
+    nav_cta: "Google Play",
+    hero_badge: "Forza Horizon 6 • One-Time Purchase on Google Play",
+    hero_title_1: "Race-ready tuning,",
+    hero_title_2: "calculated in seconds.",
+    hero_sub: "SpecTune turns weight, horsepower, weight distribution, and discipline into complete Forza Horizon setups — with 702+ cars, smart aero presets, and an offline garage.",
+    hero_cta_demo: "Try Interactive Demo",
+    hero_cta_play: "Get it on Google Play",
+    stat_cars: "Vehicles in DB",
+    stat_modes: "Disciplines",
+    stat_langs: "App Languages",
+    stat_sub: "No subscription",
+    demo_tag: "Live SpecTune engine preview",
+    demo_title: "Try the Interactive Calculator",
+    demo_sub: "Pick one of 10 showcase cars (or enter your upgraded weight & HP) and inspect real Tires, Alignment, ARBs, and Aerodynamics calculations.",
+    demo_step1: "Vehicle Data (Demo: 10 of 702+ cars)",
+    lbl_car: "Select Demo Vehicle",
+    lbl_weight: "Weight (kg)",
+    lbl_power: "Power (HP)",
+    lbl_dist: "Front Dist. (%)",
+    lbl_mode: "Discipline",
+    lbl_drive: "Drivetrain",
+    lbl_preset: "Aerodynamics Preset",
+    preset_vel: "Speed",
+    preset_eq: "Balanced",
+    preset_cur: "Cornering",
+    demo_notice: "⚠️ Stock factory specs shown. Edit weight and horsepower to match your equipped upgrades in-game!",
+    badge_free: "Unlocked in Demo",
+    badge_pro: "Full App",
+    mod_tires: "1. 🛞 Tires",
+    mod_align: "2. 📐 Alignment",
+    mod_arb: "3. ⚖️ Anti-Roll Bars",
+    mod_aero: "4. ✈️ Aerodynamics (Downforce)",
+    mod_springs: "5. ⚙️ Springs & Ride Height",
+    mod_damping: "6. 📉 Damping (Rebound/Bump)",
+    mod_gears: "7. 🚦 Gearing (6 to 10 Speeds)",
+    mod_diff: "8. 🎯 Differential & Brakes",
+    lock_msg: "Unlock in the full SpecTune app on Google Play",
+    demo_cta_text: "Like the precision? The full SpecTune app unlocks all 702+ cars, all 10 tuning modules, dev tips (Pro Players & Rally), and an unlimited offline Garage.",
+    feat_tag: "Why SpecTune",
+    feat_title: "Everything you need to dominate every corner",
+    feat_sub: "Built from real Forza Horizon track experience with a high-contrast Cyberpunk Racing interface.",
+    guide_tag: "Preview from the in-app Help tab",
+    guide_title: "Lateral G Diagnostic & Engine Swaps Guide",
+    guide_sub: "Check your car's cornering Lateral G benchmark by Class and preview top engine swap combos included in SpecTune.",
+    diag_title: "📊 Quick Lateral G Checker",
+    diag_class: "Car Class",
+    diag_g: "Current Lateral G (high-speed)",
+    diag_ok: "✅ Right inside the target range for Class {c}! Your aero and tire grip balance is track-ready.",
+    diag_low: "⚠️ Below Class {c} target ({min}G – {max}G). Upgrade tire compound, reduce weight, or switch Aero Preset to Cornering.",
+    diag_high: "🔥 Above Class {c} average! Great cornering grip — if you lack straight-line top speed, trim rear wing slightly.",
+    dl_title: "Take the full SpecTune into your garage.",
+    dl_sub: "One-time purchase on Google Play. No subscriptions, no ads, 100% offline, and zero personal data collection.",
+  },
+  es: {
+    nav_demo: "Demo Interactiva",
+    nav_features: "Funciones",
+    nav_guide: "Guía G Lateral",
+    nav_download: "Descargar",
+    nav_terms: "Términos",
+    nav_cta: "Google Play",
+    hero_badge: "Forza Horizon 6 • Compra Única en Google Play",
+    hero_title_1: "Ajuste fino de carrera,",
+    hero_title_2: "calculado en segundos.",
+    hero_sub: "SpecTune convierte peso, potencia, distribución y modalidad en setups completos para Forza Horizon — con más de 702 vehículos, aerodinámica por preset y garaje offline.",
+    hero_cta_demo: "Probar Demo Interactiva",
+    hero_cta_play: "Descargar en Google Play",
+    stat_cars: "Vehículos en base",
+    stat_modes: "Modalidades",
+    stat_langs: "Idiomas en la app",
+    stat_sub: "Sin suscripción",
+    demo_tag: "Vista previa en vivo del motor SpecTune",
+    demo_title: "Prueba la Calculadora Interactiva",
+    demo_sub: "Elige uno de los 10 autos de demostración (o edita peso y potencia) y mira el cálculo real de Neumáticos, Alineación, Barras y Aerodinámica.",
+    demo_step1: "Datos del Vehículo (Demo: 10 de 702+ autos)",
+    lbl_car: "Seleccionar Vehículo de Demostración",
+    lbl_weight: "Peso (kg)",
+    lbl_power: "Potencia (CV)",
+    lbl_dist: "Dist. Del. (%)",
+    lbl_mode: "Modalidad",
+    lbl_drive: "Tracción",
+    lbl_preset: "Preset de Aerodinámica",
+    preset_vel: "Velocidad",
+    preset_eq: "Equilibrado",
+    preset_cur: "Curva",
+    demo_notice: "⚠️ Valores de fábrica. ¡Edita el peso y la potencia según las piezas equipadas en tu auto!",
+    badge_free: "Libre en Demo",
+    badge_pro: "App Completa",
+    mod_tires: "1. 🛞 Neumáticos",
+    mod_align: "2. 📐 Alineación",
+    mod_arb: "3. ⚖️ Barras Estabilizadoras",
+    mod_aero: "4. ✈️ Aerodinámica (Downforce)",
+    mod_springs: "5. ⚙️ Muelles y Altura",
+    mod_damping: "6. 📉 Amortiguación (Rebote/Comp.)",
+    mod_gears: "7. 🚦 Caja (6 a 10 Marchas)",
+    mod_diff: "8. 🎯 Diferencial y Frenos",
+    lock_msg: "Desbloquea en la app SpecTune en Google Play",
+    demo_cta_text: "¿Te gustó la precisión? La app completa desbloquea los 702+ autos, los 10 módulos de tunaje, consejos Pro y Garaje ilimitado.",
+    feat_tag: "Por qué SpecTune",
+    feat_title: "Todo lo que necesitas para dominar la pista",
+    feat_sub: "Creado a partir de experiencia real en Forza Horizon con interfaz Cyberpunk Racing de alto contraste.",
+    guide_tag: "Muestra de la pestaña Ayuda",
+    guide_title: "Diagnóstico de G Lateral y Engine Swaps",
+    guide_sub: "Verifica la referencia de curva de tu auto por Clase y explora los mejores swaps incluidos en la guía oficial de SpecTune.",
+    diag_title: "📊 Verificador Rápido de G Lateral",
+    diag_class: "Clase del auto",
+    diag_g: "Tu G Lateral actual (curva rápida)",
+    diag_ok: "✅ ¡Dentro del rango ideal para Clase {c}! El equilibrio aerodinámico y de agarre está listo para pista.",
+    diag_low: "⚠️ Por debajo de la referencia de Clase {c} ({min}G – {max}G). Mejora neumáticos, reduce peso o sube el preset de Aerodinámica a Curva.",
+    diag_high: "🔥 ¡Por encima del promedio de Clase {c}! Gran agarre en curva — si falta velocidad punta, reduce un poco el alerón trasero.",
+    dl_title: "Lleva el SpecTune completo a tu garaje.",
+    dl_sub: "Compra única en Google Play Store. Sin suscripciones, sin anuncios, 100% offline y cero recolección de datos personales.",
+  },
+};
+
+let currentLang = "pt";
+let currentPreset = "equilibrado";
+
+function t(key) {
+  return (I18N[currentLang] && I18N[currentLang][key]) || I18N.pt[key] || key;
+}
+
+function applyTranslations() {
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (key) el.textContent = t(key);
+  });
+  updateLateralGDiag();
+  runDemoCalculation();
+}
+
+function populateVehicles() {
+  const sel = document.getElementById("demo-car");
+  sel.innerHTML = "";
+  DEMO_VEHICLES.forEach((v, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = `${v.name} (${v.cls} • ${v.drive})`;
+    sel.appendChild(opt);
+  });
+  loadVehicle(0);
+}
+
+function loadVehicle(idx) {
+  const v = DEMO_VEHICLES[idx] || DEMO_VEHICLES[0];
+  document.getElementById("inp-weight").value = v.weight;
+  document.getElementById("inp-power").value = v.power;
+  document.getElementById("inp-dist").value = v.dist;
+  document.getElementById("inp-drive").value = v.drive;
+  runDemoCalculation();
+}
+
+function runDemoCalculation() {
+  const carIdx = parseInt(document.getElementById("demo-car").value, 10) || 0;
+  const car = DEMO_VEHICLES[carIdx];
+  const peso = parseFloat(document.getElementById("inp-weight").value) || 1500;
+  const potencia = parseFloat(document.getElementById("inp-power").value) || 500;
+  const distDiant = Math.min(85, Math.max(15, parseFloat(document.getElementById("inp-dist").value) || 50));
+  const tracao = document.getElementById("inp-drive").value;
+  const modalidade = document.getElementById("inp-mode").value;
+
+  const res = calcularSetupDemo({
+    peso,
+    potencia,
+    distDiant,
+    tracao,
+    modalidade,
+    preset: currentPreset,
+  });
+
+  // Header summary
+  document.getElementById("res-car-name").textContent = `🏁 ${car.name}`;
+  document.getElementById("res-car-meta").textContent = `${peso} kg  •  ${potencia} CV  •  ${distDiant}% F  •  ${tracao}`;
+
+  // 1. Pneus
+  document.getElementById("out-tire-f").textContent = `${res.pneuD} bar (${res.psiD} psi)`;
+  document.getElementById("out-tire-r").textContent = `${res.pneuT} bar (${res.psiT} psi)`;
+
+  // 2. Alinhamento
+  document.getElementById("out-camber").textContent = `${res.alin.camb_d} / ${res.alin.camb_t}`;
+  document.getElementById("out-toe").textContent = `${res.alin.toe_d} / ${res.alin.toe_t}`;
+  document.getElementById("out-caster").textContent = res.alin.caster;
+
+  // 3. ARBs
+  document.getElementById("out-arb-f").textContent = res.arbD;
+  document.getElementById("out-arb-r").textContent = res.arbT;
+  const arbTip = document.getElementById("out-arb-tip");
+  if (res.ehRally) {
+    arbTip.textContent = "💡 Dica Rally do dev: Dianteira 15 | Traseira 35 (mais detalhes no app).";
+  } else {
+    arbTip.textContent = "💡 No app completo: inclui também a sugestão Pro Players (1 / 65).";
+  }
+
+  // 4. Aerodinâmica
+  const maxBar = Math.max(res.aero.d, res.aero.t, 180);
+  const pctD = Math.min(100, Math.round((res.aero.d / maxBar) * 100));
+  const pctT = Math.min(100, Math.round((res.aero.t / maxBar) * 100));
+  document.getElementById("out-aero-f").textContent = `${res.aero.d} kgf`;
+  document.getElementById("out-aero-r").textContent = `${res.aero.t} kgf`;
+  document.getElementById("bar-aero-f").style.width = `${pctD}%`;
+  document.getElementById("bar-aero-r").style.width = `${pctT}%`;
+
+  const aeroTip = document.getElementById("out-aero-tip");
+  if (res.ehRally) {
+    aeroTip.textContent = "💡 Regra Rally/Off-road: frente no máximo para cravar a entrada e traseira livre (0 kgf).";
+  } else if (currentPreset === "velocidade") {
+    aeroTip.textContent = "💡 Preset Velocidade: entrada afiada na dianteira + traseira leve (25%) para reta final.";
+  } else if (currentPreset === "curva") {
+    aeroTip.textContent = "💡 Preset Curva: downforce máximo (14% do peso) balanceado por tração e potência.";
+  } else {
+    aeroTip.textContent = "💡 Preset Equilibrado: downforce proporcional ao peso (10%) com correção para " + tracao + ".";
+  }
+}
+
+function updateLateralGDiag() {
+  const cls = document.getElementById("diag-class").value;
+  const gVal = parseFloat(document.getElementById("diag-g").value);
+  const box = document.getElementById("diag-output");
+  const target = LATERAL_G_TARGETS[cls];
+
+  if (isNaN(gVal) || !target) {
+    box.textContent = "";
+    return;
+  }
+
+  const [minH, maxH] = target.high;
+  box.classList.remove("warn");
+
+  if (gVal < minH - 0.03) {
+    box.classList.add("warn");
+    box.textContent = t("diag_low")
+      .replace("{c}", cls)
+      .replace("{min}", minH.toFixed(2))
+      .replace("{max}", maxH.toFixed(2));
+  } else if (gVal > maxH + 0.05) {
+    box.textContent = t("diag_high").replace("{c}", cls);
+  } else {
+    box.textContent = t("diag_ok").replace("{c}", cls);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  populateVehicles();
+
+  // Vehicle & input listeners
+  document.getElementById("demo-car").addEventListener("change", (e) => {
+    loadVehicle(parseInt(e.target.value, 10));
+  });
+
+  ["inp-weight", "inp-power", "inp-dist", "inp-drive", "inp-mode"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", runDemoCalculation);
+    document.getElementById(id).addEventListener("change", runDemoCalculation);
+  });
+
+  // Preset buttons
+  document.querySelectorAll(".preset-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentPreset = btn.getAttribute("data-preset");
+      runDemoCalculation();
+    });
+  });
+
+  // Lateral G diagnostic listeners
+  document.getElementById("diag-class").addEventListener("change", updateLateralGDiag);
+  document.getElementById("diag-g").addEventListener("input", updateLateralGDiag);
+  updateLateralGDiag();
+
+  // Language switcher
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentLang = btn.getAttribute("data-lang");
+      applyTranslations();
+    });
+  });
+});
