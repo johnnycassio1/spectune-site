@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpecTune — Calculadora de Tunagem para Forza Horizon</title>
+  <meta name="description" content="SpecTune: calculadora de tunagem para Forza Horizon com mais de 702 veículos, 6 modalidades, aerodinâmica por preset e garagem offline. Teste a demo interativa!">
+  <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Rajdhani:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <img src="assets/icon.png" alt="SpecTune" class="brand-icon">
+        <span class="brand-name">SPEC<span>TUNE</span></span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#demo" data-i18n="nav_demo">Demo Interativa</a></li>
+        <li><a href="#recursos" data-i18n="nav_features">Recursos</a></li>
+        <li><a href="#guia" data-i18n="nav_guide">Guia G Lateral</a></li>
+        <li><a href="#download" data-i18n="nav_download">Download</a></li>
+        <li><a href="termos.html" data-i18n="nav_terms">Termos</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <div class="lang-switch" aria-label="Idioma">
+          <button class="lang-btn active" data-lang="pt">PT</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="es">ES</button>
+        </div>
+        <a href="https://play.google.com/store/apps/details?id=com.spectunestudio.spectune&hl=pt_BR" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" data-i18n="nav_cta">Google Play</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-badge">
+          <span class="dot"></span>
+          <span data-i18n="hero_badge">Forza Horizon 6 • Compra Única na Google Play</span>
+        </div>
+
+        <h1>
+          <span data-i18n="hero_title_1">Ajuste fino de corrida,</span><br>
+          <span class="accent" data-i18n="hero_title_2">calculado em segundos.</span>
+        </h1>
+
+        <p class="hero-sub" data-i18n="hero_sub">
+          O SpecTune transforma peso, potência, distribuição e modalidade em setups completos para o Forza Horizon — com base de 702+ veículos, aerodinâmica por preset e garagem offline.
+        </p>
+
+        <div class="hero-ctas">
+          <a href="#demo" class="btn btn-primary" data-i18n="hero_cta_demo">Testar Demo Interativa</a>
+          <a href="https://play.google.com/store/apps/details?id=com.spectunestudio.spectune&hl=pt_BR" target="_blank" rel="noopener noreferrer" class="btn btn-outline" data-i18n="hero_cta_play">Baixar na Google Play</a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-chip">
+            <strong>702+</strong>
+            <span data-i18n="stat_cars">Veículos na base</span>
+          </div>
+          <div class="stat-chip">
+            <strong>6</strong>
+            <span data-i18n="stat_modes">Modalidades</span>
+          </div>
+          <div class="stat-chip">
+            <strong>6</strong>
+            <span data-i18n="stat_langs">Idiomas no app</span>
+          </div>
+          <div class="stat-chip">
+            <strong>100%</strong>
+            <span data-i18n="stat_sub">Sem mensalidade</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Live Telemetry Preview Card -->
+      <div class="hero-card">
+        <div class="hero-card-header">
+          <div class="hero-card-title">🏁 Ford GT 2017 • S1</div>
+          <span class="pill-live">SPEC TUNE ENGINE</span>
+        </div>
+        <div class="telemetry-rows">
+          <div class="telemetry-row">
+            <span>Pneus (D / T)</span>
+            <strong class="green">1.90 bar / 1.90 bar</strong>
+          </div>
+          <div class="telemetry-row">
+            <span>Cambagem (D / T)</span>
+            <strong>-1.8° / -1.0°</strong>
+          </div>
+          <div class="telemetry-row">
+            <span>Barras ARB (D / T)</span>
+            <strong class="gold">28.5 / 37.5</strong>
+          </div>
+          <div class="telemetry-row">
+            <span>Aerodinâmica (Equilibrado)</span>
+            <strong class="orange">55 kgf / 83 kgf</strong>
+          </div>
+          <div class="telemetry-row">
+            <span>Molas • Retorno • Compressão</span>
+            <strong>Proporcional ao peso</strong>
+          </div>
+          <div class="telemetry-row">
+            <span>Diferencial RWD (Estrada)</span>
+            <strong class="green">55% Acel / 15% Desacel</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE DEMO -->
+  <section id="demo" class="demo-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="demo_tag">Prévia ao vivo do motor SpecTune</span>
+        <h2 data-i18n="demo_title">Teste a Calculadora Interativa</h2>
+        <p data-i18n="demo_sub">
+          Escolha um dos 10 carros da demonstração (ou ajuste peso e potência) e veja o cálculo real de Pneus, Alinhamento, Barras e Aerodinâmica.
+        </p>
+      </div>
+
+      <div class="demo-layout">
+        <!-- Input Panel -->
+        <div class="panel panel-gold">
+          <div class="panel-title">
+            <span data-i18n="demo_step1">Dados do Veículo (Demo: 10 de 702+ carros)</span>
+          </div>
+
+          <div class="form-group">
+            <label for="demo-car" data-i18n="lbl_car">Selecionar Veículo de Demonstração</label>
+            <select id="demo-car" class="form-control"></select>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="inp-weight" data-i18n="lbl_weight">Peso (kg)</label>
+              <input id="inp-weight" type="number" class="form-control" value="1385" min="400" max="4500">
+            </div>
+            <div class="form-group">
+              <label for="inp-power" data-i18n="lbl_power">Potência (CV)</label>
+              <input id="inp-power" type="number" class="form-control" value="656" min="50" max="2500">
+            </div>
+            <div class="form-group">
+              <label for="inp-dist" data-i18n="lbl_dist">Dist. Diant. (%)</label>
+              <input id="inp-dist" type="number" class="form-control" value="43" min="20" max="80">
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="inp-mode" data-i18n="lbl_mode">Modalidade</label>
+              <select id="inp-mode" class="form-control">
+                <option value="estrada">Estrada / Rua</option>
+                <option value="touge">Touge</option>
+                <option value="rali">Rali / Terra</option>
+                <option value="offroad">Off-road</option>
+                <option value="drift">Drift</option>
+                <option value="drag">Drag (Arrancada)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="inp-drive" data-i18n="lbl_drive">Tração</label>
+              <select id="inp-drive" class="form-control">
+                <option value="RWD">RWD</option>
+                <option value="AWD">AWD</option>
+                <option value="FWD">FWD</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="lbl_preset">Preset de Aerodinâmica</label>
+            <div class="preset-group">
+              <button type="button" class="preset-btn" data-preset="velocidade" data-i18n="preset_vel">Velocidade</button>
+              <button type="button" class="preset-btn active" data-preset="equilibrado" data-i18n="preset_eq">Equilibrado</button>
+              <button type="button" class="preset-btn" data-preset="curva" data-i18n="preset_cur">Curva</button>
+            </div>
+          </div>
+
+          <div class="demo-notice" data-i18n="demo_notice">
+            ⚠️ Estes são valores de fábrica. No app e na demo você pode editar peso e potência conforme as peças equipadas no jogo!
+          </div>
+        </div>
+
+        <!-- Output Panel -->
+        <div>
+          <div class="result-summary">
+            <div class="result-car-name" id="res-car-name">🏁 Ford GT 2017</div>
+            <div class="result-car-meta" id="res-car-meta">1385 kg • 656 CV • 43% F • RWD</div>
+          </div>
+
+          <div class="modules-grid">
+            <!-- 1. Pneus (Unlocked) -->
+            <div class="module-card unlocked">
+              <div class="module-header">
+                <span class="module-title" data-i18n="mod_tires">1. 🛞 Pneus</span>
+                <span class="badge-free" data-i18n="badge_free">Liberado na Demo</span>
+              </div>
+              <div class="kv-list">
+                <div class="kv-item">
+                  <span>Dianteira</span>
+                  <strong id="out-tire-f">1.90 bar (27.6 psi)</strong>
+                </div>
+                <div class="kv-item">
+                  <span>Traseira</span>
+                  <strong id="out-tire-r">1.90 bar (27.6 psi)</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Alinhamento (Unlocked) -->
+            <div class="module-card unlocked">
+              <div class="module-header">
+                <span class="module-title" data-i18n="mod_align">2. 📐 Alinhamento</span>
+                <span class="badge-free" data-i18n="badge_free">Liberado na Demo</span>
+              </div>
+              <div class="kv-list">
+                <div class="kv-item">
+                  <span>Cambagem D / T</span>
+                  <strong id="out-camber">-1.8° / -1.0°</strong>
+                </div>
+                <div class="kv-item">
+                  <span>Convergência D / T</span>
+                  <strong id="out-toe">0.0° / 0.0°</strong>
+                </div>
+                <div class="kv-item">
+                  <span>Caster</span>
+                  <strong id="out-caster">5.8°</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Barras Estabilizadoras (Unlocked) -->
+            <div class="module-card unlocked">
+              <div class="module-header">
+                <span class="module-title" data-i18n="mod_arb">3. ⚖️ Barras Estabilizadoras</span>
+                <span class="badge-free" data-i18n="badge_free">Liberado na Demo</span>
+              </div>
+              <div class="kv-list">
+                <div class="kv-item">
+                  <span>Dianteira</span>
+                  <strong id="out-arb-f">28.5</strong>
+                </div>
+                <div class="kv-item">
+                  <span>Traseira</span>
+                  <strong id="out-arb-r">37.5</strong>
+                </div>
+              </div>
+              <p class="module-tip" id="out-arb-tip"></p>
+            </div>
+
+            <!-- 4. Aerodinâmica (Unlocked) -->
+            <div class="module-card unlocked">
+              <div class="module-header">
+                <span class="module-title" data-i18n="mod_aero">4. ✈️ Aerodinâmica (Downforce)</span>
+                <span class="badge-free" data-i18n="badge_free">Liberado na Demo</span>
+              </div>
+              <div class="aero-bar-wrap">
+                <div class="aero-bar-label">
+                  <span>Dianteira</span>
+                  <strong id="out-aero-f">55 kgf</strong>
+                </div>
+                <div class="aero-bar-track"><div class="aero-bar-fill" id="bar-aero-f" style="width: 65%"></div></div>
+
+                <div class="aero-bar-label">
+                  <span>Traseira</span>
+                  <strong id="out-aero-r">83 kgf</strong>
+                </div>
+                <div class="aero-bar-track"><div class="aero-bar-fill" id="bar-aero-r" style="width: 100%"></div></div>
+              </div>
+              <p class="module-tip" id="out-aero-tip"></p>
+            </div>
+
+            <!-- 5. Molas & Altura (Locked Preview) -->
+            <div class="module-card locked">
+              <div class="module-header">
+                <span class="module-title" data-i18n="mod_springs">5. ⚙️ Molas & Altura</span>
+                <span class="badge-pro" data-i18n="badge_pro">App Completo</span>
+              </div>
+              <div class="locked-body kv-list">
+                <div class="kv-item"><span>Molas D / T</span><strong>92.3 / 103.9 kgf/mm</strong></div>
+                <div class="kv-item"><span>Altura D / T</span><strong>12.4 / 13.4 cm</strong></div>
+              </div>
+              <div class="lock-overlay">
+                <div class="lock-icon">🔒</div>
+                <span data-i18n="lock_msg">Desbloqueie no app SpecTune na Google Play</span>
+              </div>
+            </div>
+
+            <!-- 6. Amortecimento (Locked Preview) -->
+            <div class="module-card locked">
+              <div class="module-header">
+                <span class="module-title" data-i18n="mod_damping">6. 📉 Amortecimento (Retorno/Comp.)</span>
+                <span class="badge-pro" data-i18n="badge_pro">App Completo</span>
+              </div>
+              <div class="locked-body kv-list">
+                <div class="kv-item"><span>Retorno D / T</span><strong>9.2 / 10.4</strong></div>
+                <div class="kv-item"><span>Compressão D / T</span><strong>5.4 / 6.4</strong></div>
+              </div>
+              <div class="lock-overlay">
+                <div class="lock-icon">🔒</div>
+                <span data-i18n="lock_msg">Desbloqueie no app SpecTune na Google Play</span>
+              </div>
+            </div>
+
+            <!-- 7. Câmbio (Locked Preview) -->
+            <div class="module-card locked">
+              <div class="module-header">
+                <span class="module-title" data-i18n="mod_gears">7. 🚦 Câmbio (6 a 10 Marchas)</span>
+                <span class="badge-pro" data-i18n="badge_pro">App Completo</span>
+              </div>
+              <div class="locked-body kv-list">
+                <div class="kv-item"><span>Final Drive (Safe / Agressivo)</span><strong>3.70 / 4.10</strong></div>
+                <div class="kv-item"><span>Relação 1ª a 7ª</span><strong>3.15 → 0.78</strong></div>
+              </div>
+              <div class="lock-overlay">
+                <div class="lock-icon">🔒</div>
+                <span data-i18n="lock_msg">Desbloqueie no app SpecTune na Google Play</span>
+              </div>
+            </div>
+
+            <!-- 8. Diferencial & Freios (Locked Preview) -->
+            <div class="module-card locked">
+              <div class="module-header">
+                <span class="module-title" data-i18n="mod_diff">8. 🎯 Diferencial & Freios</span>
+                <span class="badge-pro" data-i18n="badge_pro">App Completo</span>
+              </div>
+              <div class="locked-body kv-list">
+                <div class="kv-item"><span>Diferencial Acel / Desacel</span><strong>55% / 15%</strong></div>
+                <div class="kv-item"><span>Freios (Balanço / Pressão)</span><strong>49% / 130%</strong></div>
+              </div>
+              <div class="lock-overlay">
+                <div class="lock-icon">🔒</div>
+                <span data-i18n="lock_msg">Desbloqueie no app SpecTune na Google Play</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo-cta-bar">
+            <p data-i18n="demo_cta_text">
+              Curtiu a precisão? Na versão completa do SpecTune você libera todos os 702+ carros, os 10 módulos de tunagem, dicas do dev (Pro Players & Rally) e Garagem ilimitada.
+            </p>
+            <a href="https://play.google.com/store/apps/details?id=com.spectunestudio.spectune&hl=pt_BR" target="_blank" rel="noopener noreferrer" class="btn btn-gold">Desbloquear App Completo</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="recursos">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="feat_tag">Por que escolher o SpecTune</span>
+        <h2 data-i18n="feat_title">Tudo o que você precisa para dominar a pista</h2>
+        <p data-i18n="feat_sub">
+          Desenvolvido com base em experiência real de pista no Forza Horizon, com interface Cyberpunk Racing de alto contraste.
+        </p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🚗</div>
+          <h3>Base com 702+ Veículos</h3>
+          <p>Busque qualquer carro pelo nome e carregue automaticamente peso, potência, distribuição dianteira e tração de fábrica — pronto para ajustar suas peças.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🏁</div>
+          <h3>6 Modalidades Completas</h3>
+          <p>Regras dedicadas para Estrada/Rua, Touge, Rali/Terra, Off-road, Drift e Drag (Arrancada), respeitando tração AWD, RWD e FWD.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">✈️</div>
+          <h3>Aerodinâmica por Preset</h3>
+          <p>Escolha entre Velocidade, Equilibrado ou Curva e deixe o SpecTune calcular o downforce em kgf proporcional ao peso, potência e tração.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔧</div>
+          <h3>Garagem Pessoal Offline</h3>
+          <p>Salve quantos setups quiser diretamente no seu aparelho para consultar antes de cada corrida — sem login, sem nuvem obrigatória e sem coleta de dados.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌍</div>
+          <h3>6 Idiomas Integrados</h3>
+          <p>Interface e guias completos em Português, Inglês, Espanhol, Francês, Italiano e Japonês com troca instantânea dentro do app.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💎</div>
+          <h3>Compra Única • Sem Assinatura</h3>
+          <p>Pague uma única vez na Google Play Store e use para sempre. Sem mensalidades, sem anúncios invasivos e sem microtransações.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LATERAL G & ENGINE SWAPS GUIDE -->
+  <section id="guia">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="guide_tag">Amostra da aba Ajuda do App</span>
+        <h2 data-i18n="guide_title">Diagnóstico de Aceleração G Lateral & Engine Swaps</h2>
+        <p data-i18n="guide_sub">
+          Teste a referência de curva do seu carro por Classe e confira alguns dos combos de motor presentes no guia oficial do SpecTune.
+        </p>
+      </div>
+
+      <div class="guide-grid">
+        <!-- Lateral G Table + Interactive Checker -->
+        <div class="panel panel-gold">
+          <div class="panel-title">
+            <span data-i18n="diag_title">📊 Verificador Rápido de G Lateral</span>
+          </div>
+
+          <table class="g-table">
+            <thead>
+              <tr>
+                <th>Classe</th>
+                <th>Curvas Lentas (G)</th>
+                <th>Curvas Rápidas (G)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="class-badge c-B">Classe B</span></td><td>0,93 a 0,97</td><td>0,97 a 1,00</td></tr>
+              <tr><td><span class="class-badge c-A">Classe A</span></td><td>1,15</td><td>1,25</td></tr>
+              <tr><td><span class="class-badge c-S1">Classe S1</span></td><td>1,28 a 1,30</td><td>1,50</td></tr>
+              <tr><td><span class="class-badge c-S2">Classe S2</span></td><td>1,76 a 1,80</td><td>2,24 a 2,50</td></tr>
+              <tr><td><span class="class-badge c-R">Classe R</span></td><td>1,87 a 1,90</td><td>2,55 a 2,70</td></tr>
+            </tbody>
+          </table>
+
+          <div class="diag-box">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="diag-class" data-i18n="diag_class">Classe do carro</label>
+                <select id="diag-class" class="form-control">
+                  <option value="B">Classe B</option>
+                  <option value="A">Classe A</option>
+                  <option value="S1" selected>Classe S1</option>
+                  <option value="S2">Classe S2</option>
+                  <option value="R">Classe R</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="diag-g" data-i18n="diag_g">Seu G Lateral atual (curva rápida)</label>
+                <input id="diag-g" type="number" step="0.05" min="0.5" max="3.5" class="form-control" value="1.42">
+              </div>
+            </div>
+            <div id="diag-output" class="diag-result"></div>
+          </div>
+        </div>
+
+        <!-- Engine Swaps Preview -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>🔧 Guia de Engine Swaps (Amostra)</span>
+          </div>
+          <div class="swap-list">
+            <div class="swap-card">
+              <h4>1. V10 5.2L + Compressor Centrífugo</h4>
+              <p>Entrega progressiva de potência sem tranco repentino — meta-combo para circuitos técnicos nas Classes S1 e S2.</p>
+            </div>
+            <div class="swap-card">
+              <h4>2. V8 6.2L (LS) + Turbo Duplo</h4>
+              <p>Eficiência absurda de pontos de IP e torque bruto. Escolha padrão para Classe A/S1, Drag e Drift.</p>
+            </div>
+            <div class="swap-card">
+              <h4>3. I6 3.0L (2JZ / RB26) + Turbo Simples</h4>
+              <p>Reduz peso no eixo dianteiro e entrega alta velocidade final em retas (excelente para RWD Classe A e S1).</p>
+            </div>
+            <div class="swap-card">
+              <h4>4. Rotativo 4-Rotor 2.6L (R26B)</h4>
+              <p>Rotações acima de 10.000 RPM em um dos blocos mais leves do jogo — agilidade imbatível em circuitos travados.</p>
+            </div>
+            <div class="swap-card">
+              <h4>🆕 Atualizado com Séries 6, 8 e 9</h4>
+              <p>No app completo: +40 novos swaps documentados, regra de otimização de IP e lista expandida de Compressor Centrífugo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD / GOOGLE PLAY -->
+  <section id="download">
+    <div class="container">
+      <div class="download-box">
+        <div>
+          <span class="section-tag">SpecTune Studio • Android</span>
+          <h2 data-i18n="dl_title">Leve o SpecTune completo para sua garagem.</h2>
+          <p style="color: var(--muted);" data-i18n="dl_sub">
+            Pagamento único na Google Play Store. Sem assinaturas, sem anúncios, 100% offline e zero coleta de dados pessoais.
+          </p>
+
+          <ul class="check-list">
+            <li>702+ veículos prontos na base</li>
+            <li>Todos os 10 módulos de tunagem</li>
+            <li>Molas & amortecimento por peso</li>
+            <li>Câmbio completo (6 a 10 marchas)</li>
+            <li>Dicas do dev (Pro Players & Rally)</li>
+            <li>Garagem ilimitada no aparelho</li>
+            <li>Guia completo de G Lateral e Swaps</li>
+            <li>Atualizações da versão incluídas</li>
+          </ul>
+        </div>
+
+        <div class="play-card">
+          <img src="assets/icon.png" alt="Ícone SpecTune">
+          <h3>SpecTune</h3>
+          <p class="sub">Compra única • Licença permanente Android</p>
+          <a href="https://play.google.com/store/apps/details?id=com.spectunestudio.spectune&hl=pt_BR" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            ▶ Baixar na Google Play
+          </a>
+          <a href="termos.html" class="btn btn-outline btn-sm" style="width: 100%;">
+            Ler Termos de Serviço
+          </a>
+          <p class="play-note" style="margin-top: 12px;">
+            Suporte: safiraspec.suporte@gmail.com
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="brand">
+          <img src="assets/icon.png" alt="SpecTune" class="brand-icon" style="width:34px;height:34px;">
+          <span class="brand-name" style="font-size:1.15rem;">SPEC<span>TUNE</span> STUDIO</span>
+        </div>
+        <div class="footer-links">
+          <a href="#demo">Demo Interativa</a>
+          <a href="#recursos">Recursos</a>
+          <a href="#guia">Guia G Lateral</a>
+          <a href="termos.html">Termos de Serviço</a>
+          <a href="mailto:safiraspec.suporte@gmail.com">safiraspec.suporte@gmail.com</a>
+        </div>
+      </div>
+      <div class="footer-legal">
+        © 2026 SpecTune Studio — Johnny Cássio Magno da Silva Serrão. O SpecTune é um aplicativo independente e não é afiliado, patrocinado ou endossado pela Microsoft, Xbox Game Studios ou Turn 10 Studios.
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
