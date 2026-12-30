@@ -130,6 +130,13 @@ const I18N = {
     lbl_dist: "Dist. Diant. (%)",
     lbl_mode: "Modalidade",
     lbl_drive: "Tração",
+    lbl_tires: "Pneus",
+    lbl_susp: "Suspensão",
+    lbl_brakes: "Freios",
+    lbl_aero_kit: "Kit Aerodinâmico",
+    lbl_gearbox: "Tipo de Câmbio",
+    lbl_gear_mode: "Perfil Câmbio",
+    aero_fixed: "Kit de aerodinâmica fixo — sem ajuste disponível.",
     lbl_preset: "Preset de Aerodinâmica",
     preset_vel: "Velocidade",
     preset_eq: "Equilibrado",
@@ -190,6 +197,13 @@ const I18N = {
     lbl_dist: "Front Dist. (%)",
     lbl_mode: "Discipline",
     lbl_drive: "Drivetrain",
+    lbl_tires: "Tires",
+    lbl_susp: "Suspension",
+    lbl_brakes: "Brakes",
+    lbl_aero_kit: "Aero Kit",
+    lbl_gearbox: "Gearbox",
+    lbl_gear_mode: "Gearing Profile",
+    aero_fixed: "Fixed aero kit — no adjustment available.",
     lbl_preset: "Aerodynamics Preset",
     preset_vel: "Speed",
     preset_eq: "Balanced",
@@ -250,6 +264,13 @@ const I18N = {
     lbl_dist: "Dist. Del. (%)",
     lbl_mode: "Modalidad",
     lbl_drive: "Tracción",
+    lbl_tires: "Neumáticos",
+    lbl_susp: "Suspensión",
+    lbl_brakes: "Frenos",
+    lbl_aero_kit: "Kit Aerodinámico",
+    lbl_gearbox: "Tipo de Caja",
+    lbl_gear_mode: "Perfil de Caja",
+    aero_fixed: "Kit aerodinámico fijo — sin ajuste disponible.",
     lbl_preset: "Preset de Aerodinámica",
     preset_vel: "Velocidad",
     preset_eq: "Equilibrado",
@@ -310,6 +331,13 @@ const I18N = {
     lbl_dist: "Rép. Avant (%)",
     lbl_mode: "Discipline",
     lbl_drive: "Transmission",
+    lbl_tires: "Pneus",
+    lbl_susp: "Suspension",
+    lbl_brakes: "Freins",
+    lbl_aero_kit: "Kit Aérodynamique",
+    lbl_gearbox: "Boîte de Vitesses",
+    lbl_gear_mode: "Profil de Boîte",
+    aero_fixed: "Kit aérodynamique fixe — aucun réglage disponible.",
     lbl_preset: "Préréglage Aérodynamique",
     preset_vel: "Vitesse",
     preset_eq: "Équilibré",
@@ -370,6 +398,13 @@ const I18N = {
     lbl_dist: "Dist. Ant. (%)",
     lbl_mode: "Disciplina",
     lbl_drive: "Trazione",
+    lbl_tires: "Gomme",
+    lbl_susp: "Sospensioni",
+    lbl_brakes: "Freni",
+    lbl_aero_kit: "Kit Aerodinamico",
+    lbl_gearbox: "Tipo di Cambio",
+    lbl_gear_mode: "Profilo Cambio",
+    aero_fixed: "Kit aerodinamico fisso — nessuna regolazione disponibile.",
     lbl_preset: "Preset Aerodinamica",
     preset_vel: "Velocità",
     preset_eq: "Equilibrato",
@@ -430,6 +465,13 @@ const I18N = {
     lbl_dist: "フロント配分 (%)",
     lbl_mode: "競技種目",
     lbl_drive: "駆動方式",
+    lbl_tires: "タイヤ",
+    lbl_susp: "サスペンション",
+    lbl_brakes: "ブレーキ",
+    lbl_aero_kit: "エアロキット",
+    lbl_gearbox: "トランスミッション",
+    lbl_gear_mode: "ギアプロフィール",
+    aero_fixed: "固定エアロキット — 調整不可。",
     lbl_preset: "エアロプリセット",
     preset_vel: "最高速",
     preset_eq: "バランス",
@@ -510,6 +552,11 @@ function runDemoCalculation() {
   const distDiant = Math.min(85, Math.max(15, parseFloat(document.getElementById("inp-dist").value) || 50));
   const tracao = document.getElementById("inp-drive").value;
   const modalidade = document.getElementById("inp-mode").value;
+  const tireEl = document.getElementById("inp-tires");
+  const tireLabel = tireEl ? tireEl.options[tireEl.selectedIndex].text : "";
+  const aeroKit = document.getElementById("inp-aero-kit")?.value || "ajustavel";
+  const suspEl = document.getElementById("inp-susp");
+  const suspLabel = suspEl ? suspEl.options[suspEl.selectedIndex].text : "";
 
   const res = calcularSetupDemo({
     peso,
@@ -522,7 +569,7 @@ function runDemoCalculation() {
 
   // Header summary
   document.getElementById("res-car-name").textContent = `🏁 ${car.name}`;
-  document.getElementById("res-car-meta").textContent = `${peso} kg  •  ${potencia} CV  •  ${distDiant}% F  •  ${tracao}`;
+  document.getElementById("res-car-meta").textContent = `${peso} kg  •  ${potencia} CV  •  ${distDiant}% F  •  ${tracao}  •  ${tireLabel}  •  ${suspLabel}`;
 
   // 1. Pneus
   document.getElementById("out-tire-f").textContent = `${res.pneuD} bar (${res.psiD} psi)`;
@@ -543,21 +590,29 @@ function runDemoCalculation() {
     arbTip.textContent = "💡 No app completo: inclui também a sugestão Pro Players (1 / 65).";
   }
 
-  // 4. Aerodinâmica (Dianteira 100% + Traseira % da barra)
-  document.getElementById("out-aero-f").textContent = `${res.aero.d} kgf (100%)`;
-  document.getElementById("out-aero-r").textContent = `${res.aero.t} kgf (${res.aero.pctT}%)`;
-  document.getElementById("bar-aero-f").style.width = `${res.aero.pctD}%`;
-  document.getElementById("bar-aero-r").style.width = `${Math.max(4, res.aero.pctT)}%`;
-
+  // 4. Aerodinâmica (Kit Ajustável vs Fixo)
   const aeroTip = document.getElementById("out-aero-tip");
-  if (res.ehRally) {
-    aeroTip.textContent = "💡 Regra Rally/Off-road: frente 100% para cravar a entrada e traseira 0% (sem asa).";
-  } else if (currentPreset === "velocidade") {
-    aeroTip.textContent = `💡 Velocidade: frente 100% + traseira ${res.aero.pctT}% (se já bateu a G Lateral e está firme, pode zerar atrás).`;
-  } else if (currentPreset === "curva") {
-    aeroTip.textContent = `💡 Curva: frente 100% + traseira ${res.aero.pctT}% para segurar a traseira firme em curvas rápidas (${tracao}).`;
+  if (aeroKit === "original") {
+    document.getElementById("out-aero-f").textContent = "—";
+    document.getElementById("out-aero-r").textContent = "—";
+    document.getElementById("bar-aero-f").style.width = "0%";
+    document.getElementById("bar-aero-r").style.width = "0%";
+    aeroTip.textContent = t("aero_fixed");
   } else {
-    aeroTip.textContent = `💡 Equilibrado: frente 100% + traseira ${res.aero.pctT}% — janela meta 10–25% ajustada para ${tracao}.`;
+    document.getElementById("out-aero-f").textContent = `${res.aero.d} kgf (100%)`;
+    document.getElementById("out-aero-r").textContent = `${res.aero.t} kgf (${res.aero.pctT}%)`;
+    document.getElementById("bar-aero-f").style.width = `${res.aero.pctD}%`;
+    document.getElementById("bar-aero-r").style.width = `${Math.max(4, res.aero.pctT)}%`;
+
+    if (res.ehRally) {
+      aeroTip.textContent = "💡 Regra Rally/Off-road: frente 100% para cravar a entrada e traseira 0% (sem asa).";
+    } else if (currentPreset === "velocidade") {
+      aeroTip.textContent = `💡 Velocidade: frente 100% + traseira ${res.aero.pctT}% (se já bateu a G Lateral e está firme, pode zerar atrás).`;
+    } else if (currentPreset === "curva") {
+      aeroTip.textContent = `💡 Curva: frente 100% + traseira ${res.aero.pctT}% para segurar a traseira firme em curvas rápidas (${tracao}).`;
+    } else {
+      aeroTip.textContent = `💡 Equilibrado: frente 100% + traseira ${res.aero.pctT}% — janela meta 10–25% ajustada para ${tracao}.`;
+    }
   }
 }
 
@@ -591,23 +646,34 @@ function updateLateralGDiag() {
 document.addEventListener("DOMContentLoaded", () => {
   populateVehicles();
 
-  // Vehicle & input listeners
+  // Vehicle selector fills factory defaults; user clicks "Calcular Tunagem" to recalculate
   document.getElementById("demo-car").addEventListener("change", (e) => {
-    loadVehicle(parseInt(e.target.value, 10));
+    const v = DEMO_VEHICLES[parseInt(e.target.value, 10)] || DEMO_VEHICLES[0];
+    document.getElementById("inp-weight").value = v.weight;
+    document.getElementById("inp-power").value = v.power;
+    document.getElementById("inp-dist").value = v.dist;
+    document.getElementById("inp-drive").value = v.drive;
   });
 
-  ["inp-weight", "inp-power", "inp-dist", "inp-drive", "inp-mode"].forEach((id) => {
-    document.getElementById(id).addEventListener("input", runDemoCalculation);
-    document.getElementById(id).addEventListener("change", runDemoCalculation);
-  });
+  // Toggle Aero Preset visibility when Kit Aerodinâmico is Original (Fixo)
+  const aeroKitEl = document.getElementById("inp-aero-kit");
+  const aeroPresetGroup = document.getElementById("aero-preset-group");
+  if (aeroKitEl && aeroPresetGroup) {
+    const syncAeroKitUI = () => {
+      const isFixed = aeroKitEl.value === "original";
+      aeroPresetGroup.style.opacity = isFixed ? "0.45" : "1";
+      aeroPresetGroup.style.pointerEvents = isFixed ? "none" : "auto";
+    };
+    aeroKitEl.addEventListener("change", syncAeroKitUI);
+    syncAeroKitUI();
+  }
 
-  // Preset buttons
+  // Preset buttons select preset (applied when user clicks Calcular Tunagem)
   document.querySelectorAll(".preset-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       currentPreset = btn.getAttribute("data-preset");
-      runDemoCalculation();
     });
   });
 
